@@ -4,7 +4,7 @@ use rand::prelude::*;
 
 #[test]
 fn test_derive_key_bytes() {
-    let material: Vec<u8> = (0..96).collect();
+    let material: [u8; 96] = core::array::from_fn(|i| i as u8);
     for context in ["", "VLESS", "application context", "\u{1f30d}"] {
         assert_eq!(
             crate::derive_key(context, &material),
@@ -14,6 +14,7 @@ fn test_derive_key_bytes() {
 
     // Generated with lukechampine.com/blake3 v1.4.1 DeriveKey, using
     // context[i] = byte(i * 137), material[i] = byte(i), and a 32-byte output.
+    let context: [u8; 4096] = core::array::from_fn(|i| (i * 137) as u8);
     for (length, expected) in [
         (
             0,
@@ -44,9 +45,8 @@ fn test_derive_key_bytes() {
             "01498b828deaa79c72fc10ab73ef846646ba4c9002fa0550a8eb1343f1ec8506",
         ),
     ] {
-        let context: Vec<u8> = (0..length).map(|i| (i * 137) as u8).collect();
         assert_eq!(
-            crate::Hash::from(crate::derive_key_bytes(&context, &material))
+            crate::Hash::from(crate::derive_key_bytes(&context[..length], &material))
                 .to_hex()
                 .as_str(),
             expected,
