@@ -54,6 +54,57 @@ fn test_derive_key_bytes() {
     }
 }
 
+#[test]
+fn test_derive_key_bytes_material_boundaries() {
+    // Expected keys are from lukechampine.com/blake3 v1.4.1 DeriveKey.
+    let context = [0, 0xff, 0x80];
+    let material: [u8; 8193] = core::array::from_fn(|i| (i % 251) as u8);
+    for (length, expected) in [
+        (
+            0,
+            "e93225606819c30bf5fd8246f7eec92f083a33a12d22588444b3f32ceeab0b47",
+        ),
+        (
+            63,
+            "0fb2a2e68cec93ef84b56d9dc9d6245e437906a570b98f77bf7e98db19eac69c",
+        ),
+        (
+            64,
+            "885640c8f73ae6e02990f68b75556b615f0c70598dd0e151d196bc41393e6160",
+        ),
+        (
+            65,
+            "fcdf1be003496d3abe38e8db11bedd7f210c7ddbb1cc7780ca810172f62ad622",
+        ),
+        (
+            1023,
+            "904e0d896d522cd7fe4c518e437d230499694f6009113fd54a058e942667c849",
+        ),
+        (
+            1024,
+            "56b75e793f67273158b03f8f5daedc05937a50cdb5bcccfa98ada584f46b3f18",
+        ),
+        (
+            1025,
+            "ea45966106af4aa7ecfb5bf5b55a27e6e9555712b6185579451de19c40d7a573",
+        ),
+        (
+            8192,
+            "67bfc30eadb50b9db29ef84969c477643f77c17e9710d28bef5b30616147300b",
+        ),
+        (
+            8193,
+            "b66e9a3cda8a2c861636cf449a8b345a13d1a5a242724a5f22d305d16349f343",
+        ),
+    ] {
+        assert_eq!(
+            crate::Hash::from(crate::derive_key_bytes(&context, &material[..length])),
+            crate::Hash::from_hex(expected).unwrap(),
+            "material length {length}",
+        );
+    }
+}
+
 // Interesting input lengths to run tests on.
 pub const TEST_CASES: &[usize] = &[
     0,
